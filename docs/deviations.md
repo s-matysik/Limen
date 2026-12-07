@@ -236,8 +236,9 @@ modules* import it, and warns when that number is below 2 (while being imported
 from outside `src/shared/`). It is a *fan-in cardinality* rule: "a shared helper
 must be shared by at least two modules".
 
-**limen:** `K10 metric-threshold` supports exactly one metric, `lines`
-(`rules/metric.py` returns immediately for anything else). `K11 reachability`
+**limen:** `K10 metric-threshold` supported exactly one metric, `lines`, in v0.1.0
+(`rules/metric.py` returned immediately for anything else); v0.2.0 adds `functions`,
+`function_lines` and `cyclomatic` for Python, none of which is a graph metric. `K11 reachability`
 answers "can A reach B", not "how many distinct units reach B". No rule kind
 computes a per-target fan-in.
 

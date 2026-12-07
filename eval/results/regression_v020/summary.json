@@ -1,0 +1,484 @@
+[
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   7,
+   7
+  ],
+  "deps_by_via": [
+   {
+    "import": 7
+   },
+   {
+    "import": 7
+   }
+  ],
+  "files": [
+   10,
+   10
+  ],
+  "name": "example-minimal-python",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   0.06,
+   0.04
+  ],
+  "spec": "${LIMEN_V010}/examples/minimal-python/architecture.yaml",
+  "status": "ok",
+  "study": "examples",
+  "unresolved_by_reason": [
+   {},
+   {}
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_V010}/examples/minimal-python"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   7,
+   7
+  ],
+  "deps_by_via": [
+   {
+    "import": 7
+   },
+   {
+    "import": 7
+   }
+  ],
+  "files": [
+   11,
+   11
+  ],
+  "name": "example-django-like",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   0.04,
+   0.04
+  ],
+  "spec": "${LIMEN_V010}/examples/django-like/architecture.yaml",
+  "status": "ok",
+  "study": "examples",
+  "unresolved_by_reason": [
+   {},
+   {}
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_V010}/examples/django-like"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   7,
+   7
+  ],
+  "deps_by_via": [
+   {
+    "import": 7
+   },
+   {
+    "import": 7
+   }
+  ],
+  "files": [
+   6,
+   6
+  ],
+  "name": "example-spring-like",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   0.04,
+   0.06
+  ],
+  "spec": "${LIMEN_V010}/examples/spring-like/architecture.yaml",
+  "status": "ok",
+  "study": "examples",
+  "unresolved_by_reason": [
+   {},
+   {}
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_V010}/examples/spring-like"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   236,
+   236
+  ],
+  "deps_by_via": [
+   {
+    "import": 236
+   },
+   {
+    "import": 236
+   }
+  ],
+  "files": [
+   42,
+   42
+  ],
+  "name": "limen-self-contract",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   0.06,
+   0.1
+  ],
+  "spec": "${LIMEN_V010}/architecture.yaml",
+  "status": "ok",
+  "study": "examples",
+  "unresolved_by_reason": [
+   {},
+   {}
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_V010}"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   2274,
+   2312
+  ],
+  "deps_by_via": [
+   {
+    "extends": 84,
+    "implements": 35,
+    "import": 606,
+    "use": 1549
+   },
+   {
+    "extends": 84,
+    "implements": 35,
+    "import": 614,
+    "qualified-reference": 27,
+    "use": 1536,
+    "use-trait": 16
+   }
+  ],
+  "files": [
+   539,
+   539
+  ],
+  "name": "study1-litrev-workspace",
+  "python": "3.11",
+  "removed_by_rule": {
+   "unresolved-dependency": 8
+  },
+  "removed_examples": [
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/app/pages/Home.jsx",
+    "kind": "unresolved",
+    "line": 5,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "@/assets/hero-litrev-ai.png",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/main.jsx",
+    "kind": "unresolved",
+    "line": 3,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "./index.css",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/shared/i18n/index.ts",
+    "kind": "unresolved",
+    "line": 2,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "../../locales/pl/app.json",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/shared/i18n/index.ts",
+    "kind": "unresolved",
+    "line": 3,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "../../locales/en/app.json",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/shared/i18n/index.ts",
+    "kind": "unresolved",
+    "line": 4,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "../../locales/pl/dashboard.json",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/shared/i18n/index.ts",
+    "kind": "unresolved",
+    "line": 5,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "../../locales/en/dashboard.json",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/shared/ui/LanguageSwitcher.jsx",
+    "kind": "unresolved",
+    "line": 2,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "@/assets/flags/pl.svg",
+    "unit": null
+   },
+   {
+    "exemptible": false,
+    "file": "litrev-arch-snapshot/litrev-frontend/src/shared/ui/LanguageSwitcher.jsx",
+    "kind": "unresolved",
+    "line": 3,
+    "message": "Dependency could not be resolved statically (unresolved-path).",
+    "path_trace": null,
+    "remedy": "Make the dependency static, or extend the extractor patterns; an unresolved import is invisible to every rule.",
+    "rule_id": "unresolved-dependency",
+    "severity": "warning",
+    "spec_path": "unresolved_policy",
+    "target": "@/assets/flags/gb.svg",
+    "unit": null
+   }
+  ],
+  "seconds": [
+   0.5,
+   2.41
+  ],
+  "spec": "${LIMEN_DATA}/workspace/architecture.yaml",
+  "status": "ok",
+  "study": "Study 1",
+  "unresolved_by_reason": [
+   {
+    "unresolved-path": 8
+   },
+   {}
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_DATA}/workspace"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   10345,
+   13191
+  ],
+  "deps_by_via": [
+   {
+    "import": 10345
+   },
+   {
+    "import": 10345,
+    "qualified-reference": 41,
+    "same-package": 2805
+   }
+  ],
+  "files": [
+   1342,
+   1342
+  ],
+  "name": "study1b-kafka-seeded",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   1.49,
+   4.619999999999999
+  ],
+  "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/kafka/architecture.seeded.yaml",
+  "status": "ok",
+  "study": "Study 1b (bespoke)",
+  "unresolved_by_reason": [
+   {
+    "dynamic": 10
+   },
+   {
+    "dynamic": 10
+   }
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_DATA}/limen/ktest/kafka_work/seeded"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   10315,
+   13161
+  ],
+  "deps_by_via": [
+   {
+    "import": 10315
+   },
+   {
+    "import": 10315,
+    "qualified-reference": 41,
+    "same-package": 2805
+   }
+  ],
+  "files": [
+   1342,
+   1342
+  ],
+  "name": "study1b-kafka",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   1.6,
+   4.41
+  ],
+  "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/kafka/architecture.yaml",
+  "status": "ok",
+  "study": "Study 1b (bespoke)",
+  "unresolved_by_reason": [
+   {
+    "dynamic": 10
+   },
+   {
+    "dynamic": 10
+   }
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_DATA}/limen/eval/_scratch/repos/apache-kafka"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   86903,
+   86898
+  ],
+  "deps_by_via": [
+   {
+    "import": 86903
+   },
+   {
+    "import": 86898
+   }
+  ],
+  "files": [
+   9864,
+   9864
+  ],
+  "name": "study1b-homeassistant",
+  "python": "3.14",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   69.89,
+   49.370000000000005
+  ],
+  "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/homeassistant/architecture.yaml",
+  "status": "ok",
+  "study": "Study 1b (bespoke)",
+  "unresolved_by_reason": [
+   {
+    "dynamic": 7
+   },
+   {
+    "dynamic": 7
+   }
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_DATA}/limen/eval/_scratch/repos/home-assistant-core"
+ },
+ {
+  "added_by_rule": {},
+  "added_examples": [],
+  "deps": [
+   3102,
+   93270
+  ],
+  "deps_by_via": [
+   {
+    "import": 3014,
+    "require": 88
+   },
+   {
+    "import": 93208,
+    "require": 62
+   }
+  ],
+  "files": [
+   8027,
+   8030
+  ],
+  "name": "study1b-vscode",
+  "python": "3.11",
+  "removed_by_rule": {},
+  "removed_examples": [],
+  "seconds": [
+   7.55,
+   18.0
+  ],
+  "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/vscode/architecture.yaml",
+  "status": "ok",
+  "study": "Study 1b (bespoke)",
+  "unresolved_by_reason": [
+   {
+    "dynamic": 47,
+    "unresolved-path": 90344
+   },
+   {
+    "dynamic": 15,
+    "unresolved-path": 36
+   }
+  ],
+  "v020_schema_issues": [],
+  "workspace": "${LIMEN_DATA}/limen/eval/_scratch/repos/microsoft-vscode"
+ }
+]

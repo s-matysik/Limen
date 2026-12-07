@@ -22,7 +22,9 @@ driven by **one** specification (`architecture.yaml`):
 - **Not an LLM tool.** `limen check` contains no model and makes no network call. The agent-facing
   command only *renders* the same rules the gate enforces.
 - **Not a whole-program analyser.** Extraction is syntactic: imports and declarations, not runtime
-  behaviour. This keeps the run linear in tree size and free of non-termination risks.
+  behaviour. This keeps the run linear in tree size and free of non-termination risks. Python is
+  parsed with the standard-library `ast`; JavaScript/TypeScript, PHP and Java are read with small
+  tokenizers that separate code from comments and string literals (no type resolution, no build).
 
 ## Installation
 
@@ -109,11 +111,29 @@ never conflated in a report or an exit code.
 | `baseline-snapshot` | accepted debt, frozen and monitored |
 | `pattern-ban` | textual patterns that must not appear |
 | `structure` | required files, directories, documentation |
-| `metric-threshold` | size and complexity limits |
+| `metric-threshold` | file size (`lines`, all languages); function count, function length and cyclomatic complexity (Python) |
 | `reachability` | transitive dependency constraints |
 | `required-inbound` | every scoped file is imported by a designated file (for example, new modules are exported) |
 
-Supported languages: PHP, JavaScript/TypeScript, Python, Java.
+Supported languages: PHP, JavaScript/TypeScript, Python, Java. The contract is validated against
+[`schemas/architecture-spec-1.json`](schemas/architecture-spec-1.json) before evaluation; every rule
+kind has its own schema, so an unknown key in a rule, a `scope`, an exemption entry or an extractor
+pattern entry is rejected (exit code 3).
+
+### What the extractors resolve
+
+| Language | Imports recorded | Resolution |
+| --- | --- | --- |
+| Python | `import`, `from … import` anywhere in a module, relative imports, submodules imported by name, star imports (through a literal `__all__`), literal `importlib.import_module` | module names; `src/` layouts (auto-detected, or `extractors.python.resolve.source_roots`) |
+| JavaScript / TypeScript | `import … from`, side-effect `import`, `export … from`, `import()`, `require()` | relative paths, `tsconfig.json`/`jsconfig.json` `paths`/`baseUrl` (with `extends`), `package.json` workspaces and `exports`, `pnpm-workspace.yaml`, explicit aliases |
+| PHP | `use` (several clauses, group use, `use function`/`use const`), trait `use`, `extends`, `implements`, inline `\Fully\Qualified` names | namespaces and `use` aliases |
+| Java | `import`, `import static`, same-package references, inline fully qualified references, wildcard imports of packages in the tree | package + class names, nested classes |
+
+An import that looks internal (its package, namespace or path alias belongs to the contract) but
+resolves to no file is reported as `unresolved-dependency` and governed by `unresolved_policy`
+(`off`, `warn` — the default — or `error`); it is never dropped silently. A Python file that does not
+parse under the running interpreter is read with a regex fallback and reported as an
+`extractor-fallback` warning. There is no tree-sitter backend.
 
 ## Exemptions
 
@@ -188,8 +208,10 @@ command that reproduces it.
 
 See [`CITATION.cff`](CITATION.cff), or cite the software paper:
 
-> S. Matysik, limen: a declarative architecture contract for deterministic CI enforcement and
-> scoped context generation for coding agents, SoftwareX (under review), 2026.
+> S. Matysik, limen: one executable architecture contract for governing AI coding agents
+> (manuscript in preparation), 2026.
+
+Changes between releases are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

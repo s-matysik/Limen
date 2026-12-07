@@ -91,8 +91,10 @@ produces a misleading "specification file not found".
 at all. Historical analysis without relaxing this to `open` will return zero findings for every
 commit and will look like a clean project.
 
-**The fact cache is keyed on file contents, not on the extractor version.** After changing extractor
-code you have to clear it by hand, otherwise you get stale results.
+**The fact cache was keyed on file contents only (v0.1.0).** Since v0.2.0 the key also covers the
+extractor, its ABI version, its configuration and the cross-file inputs it reads (tsconfig, workspace
+manifests, `__all__`, Java package members), so a cache written by an older extractor is never reused.
+With v0.1.0, clear `.limen/cache/` by hand after changing extractor code.
 
 **When validating with Composer, do not symlink `vendor/`.** The autoloader derives baseDir from the
 *resolved* path, so classes load from the original tree and every mutant "passes" — a false agreement

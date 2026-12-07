@@ -1,0 +1,11 @@
+[
+ {"name": "example-minimal-python", "study": "examples", "spec": "${LIMEN_V010}/examples/minimal-python/architecture.yaml", "workspace": "${LIMEN_V010}/examples/minimal-python"},
+ {"name": "example-django-like", "study": "examples", "spec": "${LIMEN_V010}/examples/django-like/architecture.yaml", "workspace": "${LIMEN_V010}/examples/django-like"},
+ {"name": "example-spring-like", "study": "examples", "spec": "${LIMEN_V010}/examples/spring-like/architecture.yaml", "workspace": "${LIMEN_V010}/examples/spring-like"},
+ {"name": "limen-self-contract", "study": "examples", "spec": "${LIMEN_V010}/architecture.yaml", "workspace": "${LIMEN_V010}"},
+ {"name": "study1-litrev-workspace", "study": "Study 1", "spec": "${LIMEN_DATA}/workspace/architecture.yaml", "workspace": "${LIMEN_DATA}/workspace"},
+ {"name": "study1b-kafka-seeded", "study": "Study 1b (bespoke)", "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/kafka/architecture.seeded.yaml", "workspace": "${LIMEN_DATA}/limen/ktest/kafka_work/seeded"},
+ {"name": "study1b-kafka", "study": "Study 1b (bespoke)", "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/kafka/architecture.yaml", "workspace": "${LIMEN_DATA}/limen/eval/_scratch/repos/apache-kafka"},
+ {"name": "study1b-homeassistant", "study": "Study 1b (bespoke)", "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/homeassistant/architecture.yaml", "workspace": "${LIMEN_DATA}/limen/eval/_scratch/repos/home-assistant-core"},
+ {"name": "study1b-vscode", "study": "Study 1b (bespoke)", "spec": "${LIMEN_DATA}/limen/eval/results/bespoke_retrofits/vscode/architecture.yaml", "workspace": "${LIMEN_DATA}/limen/eval/_scratch/repos/microsoft-vscode"}
+]

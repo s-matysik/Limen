@@ -1,0 +1,44 @@
+fixture,study,kind,v010_findings,v020_findings,delta,v010_errors,v020_errors,added,removed,python
+example-minimal-python,examples,ALL,0,0,0,0,0,0,0,3.11
+example-minimal-python,examples,_facts_dependency_edges,7,7,0,,,,,3.11
+example-minimal-python,examples,_facts_files,10,10,0,,,,,3.11
+example-minimal-python,examples,_facts_unresolved_diagnostics,0,0,0,,,,,3.11
+example-django-like,examples,ALL,0,0,0,0,0,0,0,3.11
+example-django-like,examples,_facts_dependency_edges,7,7,0,,,,,3.11
+example-django-like,examples,_facts_files,11,11,0,,,,,3.11
+example-django-like,examples,_facts_unresolved_diagnostics,0,0,0,,,,,3.11
+example-spring-like,examples,ALL,0,0,0,0,0,0,0,3.11
+example-spring-like,examples,_facts_dependency_edges,7,7,0,,,,,3.11
+example-spring-like,examples,_facts_files,6,6,0,,,,,3.11
+example-spring-like,examples,_facts_unresolved_diagnostics,0,0,0,,,,,3.11
+limen-self-contract,examples,ALL,0,0,0,0,0,0,0,3.11
+limen-self-contract,examples,_facts_dependency_edges,236,236,0,,,,,3.11
+limen-self-contract,examples,_facts_files,42,42,0,,,,,3.11
+limen-self-contract,examples,_facts_unresolved_diagnostics,0,0,0,,,,,3.11
+study1-litrev-workspace,Study 1,public-api-only,3,3,0,3,3,0,0,3.11
+study1-litrev-workspace,Study 1,unresolved,8,0,-8,0,0,0,8,3.11
+study1-litrev-workspace,Study 1,ALL,11,3,-8,3,3,0,8,3.11
+study1-litrev-workspace,Study 1,_facts_dependency_edges,2274,2312,38,,,,,3.11
+study1-litrev-workspace,Study 1,_facts_files,539,539,0,,,,,3.11
+study1-litrev-workspace,Study 1,_facts_unresolved_diagnostics,8,0,-8,,,,,3.11
+study1b-kafka-seeded,Study 1b (bespoke),forbidden-target,30,30,0,30,30,0,0,3.11
+study1b-kafka-seeded,Study 1b (bespoke),ALL,30,30,0,30,30,0,0,3.11
+study1b-kafka-seeded,Study 1b (bespoke),_facts_dependency_edges,10345,13191,2846,,,,,3.11
+study1b-kafka-seeded,Study 1b (bespoke),_facts_files,1342,1342,0,,,,,3.11
+study1b-kafka-seeded,Study 1b (bespoke),_facts_unresolved_diagnostics,10,10,0,,,,,3.11
+study1b-kafka,Study 1b (bespoke),ALL,0,0,0,0,0,0,0,3.11
+study1b-kafka,Study 1b (bespoke),_facts_dependency_edges,10315,13161,2846,,,,,3.11
+study1b-kafka,Study 1b (bespoke),_facts_files,1342,1342,0,,,,,3.11
+study1b-kafka,Study 1b (bespoke),_facts_unresolved_diagnostics,10,10,0,,,,,3.11
+study1b-homeassistant,Study 1b (bespoke),scoped-allowlist,18,18,0,18,18,0,0,3.14
+study1b-homeassistant,Study 1b (bespoke),spec-integrity,7716,7716,0,0,0,0,0,3.14
+study1b-homeassistant,Study 1b (bespoke),ALL,7734,7734,0,18,18,0,0,3.14
+study1b-homeassistant,Study 1b (bespoke),_extractor_fallback_under_python_3.11,0,1481,1481,0,0,1481,0,3.11
+study1b-homeassistant,Study 1b (bespoke),_extractor_fallback_under_python_3.13,0,340,340,0,0,340,0,3.13
+study1b-homeassistant,Study 1b (bespoke),_facts_dependency_edges,86903,86898,-5,,,,,3.14
+study1b-homeassistant,Study 1b (bespoke),_facts_files,9864,9864,0,,,,,3.14
+study1b-homeassistant,Study 1b (bespoke),_facts_unresolved_diagnostics,7,7,0,,,,,3.14
+study1b-vscode,Study 1b (bespoke),ALL,0,0,0,0,0,0,0,3.11
+study1b-vscode,Study 1b (bespoke),_facts_dependency_edges,3102,93270,90168,,,,,3.11
+study1b-vscode,Study 1b (bespoke),_facts_files,8027,8030,3,,,,,3.11
+study1b-vscode,Study 1b (bespoke),_facts_unresolved_diagnostics,90391,51,-90340,,,,,3.11

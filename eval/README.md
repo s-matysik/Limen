@@ -255,3 +255,16 @@ claimed ranges — the scanning and assertion helpers) and *file scaffolding*
 `count_legacy_loc.classify`'s definition of a code line rather than
 re-implementing it, and ends with six cross-checks that the per-kind sums
 reconcile with `legacy_loc.json` and `spec_loc.json`; it exits 1 if any fails.
+
+## Regression v0.1.0 → v0.2.0
+
+`eval/regression_v020.py` runs both engine versions on the same trees and contracts, each in its
+own process, with the facts cache disabled. The fixture list is `eval/regression_fixtures.json`,
+and paths use `${LIMEN_V010}` (a checkout of 45efbae) and `${LIMEN_DATA}` (the evaluation data
+root). Results are in `eval/results/regression_v020/` (`regression_deltas.csv`, `summary.json`)
+and are summarised in `CHANGELOG.md`.
+
+The numbers above for Studies 1 and 1b were produced with v0.1.0. With v0.2.0, the Study 1 rule
+findings are unchanged (3 errors). The 8 `unresolved-dependency` warnings from JS asset imports
+disappear: assets that exist on disk are now external edges. The dependency count rises from
+2,274 to 2,312 because PHP trait `use` and inline fully qualified names are now recorded.
