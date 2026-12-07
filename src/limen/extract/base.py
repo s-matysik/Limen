@@ -3,6 +3,13 @@
 An extractor never sees the rules: it receives a root description plus the file
 list and returns an ``arch-facts/1`` document. The contract test in the suite
 asserts that the same plugin on the same input twice yields identical JSON.
+
+Extraction is two-phase.  All files of a root are read first, so a resolver can
+see facts that live in *other* files (a package's ``__all__``, a
+``tsconfig.json``, the classes of a Java package).  Whatever the resolver reads
+from other files is folded into its ``fingerprint``, which is part of every
+cache key: a per-file cache entry is reused only when the file, the extractor
+configuration, the extractor ABI *and* those cross-file inputs are unchanged.
 """
 from __future__ import annotations
 
@@ -13,6 +20,12 @@ from ..facts.cache import FactsCache
 from ..facts.model import Dep, FactsDocument, FileFacts, Unresolved
 from ..spec.model import RootSpec
 from ..util import posix
+
+
+#: Bumped whenever extractor output can change for unchanged input.  It is part
+#: of every cache key, so a cache written by an older extractor is never
+#: reused (v0.1.0 keyed on file content only; see ADOPTION.md, "pitfalls").
+EXTRACTOR_ABI = "0.2.0"
 
 
 class ExtractorFailure(Exception):
@@ -31,7 +44,7 @@ EXCLUDED_DIRS = {".git", ".limen", "node_modules", "vendor", "__pycache__",
 
 SOURCE_EXTENSIONS = {
     "php": (".php",),
-    "js": (".js", ".jsx", ".ts", ".tsx"),
+    "js": (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"),
     "python": (".py",),
     "java": (".java",),
 }
@@ -54,14 +67,15 @@ def discover_files(repo_root: Path, root: RootSpec) -> list[str]:
     return sorted(out)
 
 
-class RegexExtractorBase:
+class ExtractorBase:
     """Common per-file orchestration with a content-hash cache.
 
     Subclasses implement ``extract_file(rel_path, text, resolver)`` returning
-    ``(FileFacts, list[Unresolved])`` and provide ``default_config``.
+    ``(FileFacts, list[Unresolved])`` and provide ``default_config``;
+    ``make_resolver`` may read other files of the root through ``read``.
     """
 
-    name = "regex"
+    name = "base"
     languages: set[str] = set()
     default_config: dict = {}
 
@@ -72,23 +86,44 @@ class RegexExtractorBase:
     def extract(self, root: RootSpec, files: Iterable[Path],
                 repo_root: Optional[Path] = None,
                 cache: Optional[FactsCache] = None) -> FactsDocument:
+        import json as _json
+        from . import base as _self_module   # late lookup: tests patch the ABI
+
         repo_root = Path(repo_root or ".")
         rel_files = sorted(posix(str(Path(f))) for f in files)
         file_set = set(rel_files)
-        resolver = self.make_resolver(root, file_set)
-        doc = FactsDocument(
-            generated_by=f"limen-extract-{self.name}/0.1.0",
-            root=root.name, language=root.language, root_path=root.prefix,
-        )
-        import json as _json
-        cfg_fp = _json.dumps(self.config, sort_keys=True).encode()
+        blobs: dict[str, bytes] = {}
         for rel in rel_files:
-            abspath = repo_root / rel
             try:
-                data = abspath.read_bytes()
+                blobs[rel] = (repo_root / rel).read_bytes()
             except OSError as exc:
                 raise ExtractorFailure(f"cannot read {rel}: {exc}") from exc
-            digest = FactsCache.content_hash(data + b"\x00" + cfg_fp)
+
+        def read(rel: str) -> Optional[str]:
+            data = blobs.get(rel)
+            if data is None:
+                try:
+                    data = (repo_root / rel).read_bytes()
+                except OSError:
+                    return None
+            return data.decode("utf-8", errors="replace")
+
+        resolver = self.make_resolver(root, file_set, repo_root=repo_root,
+                                      read=read)
+        abi = getattr(_self_module, "EXTRACTOR_ABI", EXTRACTOR_ABI)
+        doc = FactsDocument(
+            generated_by=f"limen-extract-{self.name}/{abi}",
+            root=root.name, language=root.language, root_path=root.prefix,
+        )
+        # hashed once: the resolver fingerprint can be large (file list,
+        # tsconfig texts), and it is appended to every file's cache key
+        fingerprint = FactsCache.content_hash(_json.dumps(
+            {"config": self.config, "extractor": self.name, "abi": abi,
+             "resolver": getattr(resolver, "fingerprint", None)},
+            sort_keys=True, default=str).encode()).encode()
+        for rel in rel_files:
+            data = blobs[rel]
+            digest = FactsCache.content_hash(data + b"\x00" + fingerprint)
             cached = cache.get(rel, digest) if cache else None
             if cached is not None:
                 facts_json, unresolved_json = cached
@@ -98,6 +133,7 @@ class RegexExtractorBase:
                     lines=facts_json["lines"],
                     deps=[Dep(d["target"], d["line"], d["via"])
                           for d in facts_json["deps"]],
+                    metrics=facts_json.get("metrics"),
                 )
                 unres = [Unresolved(u["path"], u["line"], u["raw"], u["reason"])
                          for u in unresolved_json]
@@ -111,11 +147,22 @@ class RegexExtractorBase:
         return doc.sort()
 
     # -- hooks --------------------------------------------------------------- #
-    def make_resolver(self, root: RootSpec, file_set: set[str]) -> Callable:
+    def make_resolver(self, root: RootSpec, file_set: set[str],
+                      repo_root: Optional[Path] = None,
+                      read: Optional[Callable[[str], Optional[str]]] = None
+                      ) -> Callable:
         return lambda spec_path: None
 
     def extract_file(self, rel_path: str, text: str, resolver: Callable):
         raise NotImplementedError
+
+
+#: Backwards-compatible name (v0.1.0): the extractors are no longer regex-only.
+RegexExtractorBase = ExtractorBase
+
+
+def count_lines(text: str) -> int:
+    return text.count("\n") + (0 if text.endswith("\n") or not text else 1)
 
 
 def _deep_merge(base: dict, override: dict) -> dict:
@@ -128,18 +175,22 @@ def _deep_merge(base: dict, override: dict) -> dict:
     return out
 
 
-REGISTRY: dict[str, Callable[..., RegexExtractorBase]] = {}
+REGISTRY: dict[str, Callable[..., ExtractorBase]] = {}
+
+#: Accepted values of ``extractors.<language>.engine``.  ``regex`` is the
+#: v0.1.0 spelling and selects the built-in extractor; v0.1.0 also advertised
+#: ``treesitter``, which was never implemented and has been removed.
+ENGINES = ("default", "regex")
 
 
-def get_extractor(language: str, config: Optional[dict] = None) -> RegexExtractorBase:
+def get_extractor(language: str, config: Optional[dict] = None) -> ExtractorBase:
     """Built-in registry plus ``limen.extractors`` entry points."""
     if not REGISTRY:
-        from .java import JavaRegexExtractor
-        from .js import JsRegexExtractor
-        from .php import PhpRegexExtractor
-        from .python import PythonRegexExtractor
-        for cls in (PhpRegexExtractor, JsRegexExtractor, PythonRegexExtractor,
-                    JavaRegexExtractor):
+        from .java import JavaExtractor
+        from .js import JsExtractor
+        from .php import PhpExtractor
+        from .python import PythonExtractor
+        for cls in (PhpExtractor, JsExtractor, PythonExtractor, JavaExtractor):
             for lang in cls.languages:
                 REGISTRY[lang] = cls
         try:
@@ -150,10 +201,11 @@ def get_extractor(language: str, config: Optional[dict] = None) -> RegexExtracto
                     REGISTRY.setdefault(lang, cls)
         except Exception:
             pass
-    engine = (config or {}).get("engine", "regex")
-    if engine == "treesitter":
-        from .treesitter import get_treesitter_extractor
-        return get_treesitter_extractor(language, config)
+    engine = (config or {}).get("engine", "default")
+    if engine not in ENGINES:
+        raise ExtractorFailure(
+            f"extractor engine {engine!r} is not available for {language!r}; "
+            f"supported: {', '.join(ENGINES)}")
     try:
         cls = REGISTRY[language]
     except KeyError as exc:

@@ -1,5 +1,6 @@
 """`from . import mod` and `from pkg import mod` create an edge to the submodule."""
-from limen.extract.python import PythonRegexExtractor, _imported_names
+from limen.extract._python_regex_fallback import _imported_names
+from limen.extract.python import PythonExtractor as PythonRegexExtractor
 
 
 def test_imported_names_forms():

@@ -23,8 +23,18 @@ from .spec.validate import validate_integrity
 from .util import posix
 
 STANDARD_UNRESOLVED_REMEDY = (
-    "Make the dependency static, or extend the extractor patterns; "
-    "an unresolved import is invisible to every rule.")
+    "Make the dependency static, fix the import, or teach the extractor where "
+    "it lives (extractors.<language>.resolve); an unresolved import is "
+    "invisible to every rule that needs its target file.")
+
+UNRESOLVED_MESSAGES = {
+    "unresolved-internal": (
+        "Import looks internal to the contract but resolves to no file "
+        "(unresolved-internal); graph rules cannot see this edge."),
+    "unresolved-path": (
+        "Relative or aliased import resolves to no file (unresolved-path); "
+        "graph rules cannot see this edge."),
+}
 
 
 @dataclass
@@ -106,19 +116,42 @@ def run_check(spec: Spec,
         findings.extend(rule_findings)
 
     # Unresolved-dependency policy (§3.4): never silent about blind spots.
-    unresolved = index.unresolved
+    # Extractor diagnostics travel in the same channel:
+    #   dynamic | wildcard-import      a construct no static extractor follows
+    #   unresolved-path                a relative/aliased JS specifier, no file
+    #   unresolved-internal            an import that looks internal (its
+    #                                  package/namespace belongs to the
+    #                                  contract) but matches no file -- v0.1.0
+    #                                  dropped such edges silently
+    #   parse-fallback                 the file did not parse; regex fallback
+    unresolved = index.unresolved_with_internal()
     for u in unresolved:
         root = index.by_path[u.path].root if u.path in index.by_path else ""
         policy = spec.unresolved_policy_for(root)
-        if policy == "off":
-            continue
         if changed_paths is not None and u.path not in changed_paths:
+            continue
+        if u.reason == "parse-fallback":
+            # Degraded extraction is always visible, even under policy `off`.
+            findings.append(Finding(
+                rule_id="extractor-fallback", kind="extractor",
+                severity="error" if policy == "error" else "warning",
+                file=posix(u.path), line=u.line, target=u.raw[:120],
+                message=("File could not be parsed; its imports were extracted "
+                         "with the regex fallback, which cannot tell code from "
+                         "string literals."),
+                remedy=("Make the file parse under the Python version that runs "
+                        "limen, or run limen with a newer interpreter."),
+                spec_path="unresolved_policy"))
+            continue
+        if policy == "off":
             continue
         findings.append(Finding(
             rule_id="unresolved-dependency", kind="unresolved",
             severity="error" if policy == "error" else "warning",
             file=posix(u.path), line=u.line, target=u.raw[:120],
-            message=f"Dependency could not be resolved statically ({u.reason}).",
+            message=UNRESOLVED_MESSAGES.get(
+                u.reason,
+                f"Dependency could not be resolved statically ({u.reason})."),
             remedy=STANDARD_UNRESOLVED_REMEDY,
             spec_path="unresolved_policy"))
 
