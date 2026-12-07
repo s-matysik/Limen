@@ -3,20 +3,46 @@
   "$id": "https://limen.dev/schemas/architecture-spec-1.json",
   "title": "limen architecture specification, version 1",
   "type": "object",
-  "required": ["version", "roots", "rules"],
+  "required": [
+    "version",
+    "roots",
+    "rules"
+  ],
   "properties": {
-    "version": { "enum": [1] },
-    "project": { "type": "string" },
+    "version": {
+      "enum": [
+        1
+      ]
+    },
+    "project": {
+      "type": "string"
+    },
     "roots": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["path", "language"],
+        "required": [
+          "path",
+          "language"
+        ],
         "properties": {
-          "path": { "type": "string" },
-          "language": { "enum": ["php", "js", "python", "java"] },
-          "namespace": { "type": "string" },
-          "repo": { "type": "string" }
+          "path": {
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "php",
+              "js",
+              "python",
+              "java"
+            ]
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          }
         },
         "additionalProperties": false
       }
@@ -28,16 +54,33 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["pattern"],
+            "required": [
+              "pattern"
+            ],
             "properties": {
-              "root": { "type": "string" },
-              "pattern": { "type": "string" }
+              "root": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              }
             },
             "additionalProperties": false
           }
         },
-        "declared": { "type": "array", "items": { "type": "string" } },
-        "registry_policy": { "enum": ["exact", "subset", "open"] }
+        "declared": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "registry_policy": {
+          "enum": [
+            "exact",
+            "subset",
+            "open"
+          ]
+        }
       },
       "additionalProperties": false
     },
@@ -48,49 +91,223 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["pattern"],
+            "required": [
+              "pattern"
+            ],
             "properties": {
-              "root": { "type": "string" },
-              "pattern": { "type": "string" }
+              "root": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              }
             },
             "additionalProperties": false
           }
         },
-        "declared": { "type": "array", "items": { "type": "string" } },
-        "allowed_direction": { "type": "array", "items": { "type": "string" } }
+        "declared": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_direction": {
+          "description": "permitted 'upper -> lower' layer pairs; a layer-dependency rule without `forbid` allows only these",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*[\\w.-]+\\s*->\\s*[\\w.-]+\\s*$"
+          }
+        }
       },
       "additionalProperties": false
     },
     "public_surface": {
       "type": "object",
-      "additionalProperties": { "type": "array", "items": { "type": "string" } }
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
     },
     "artifact_sets": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["discovery"],
+        "required": [
+          "discovery"
+        ],
         "properties": {
           "discovery": {
             "type": "object",
-            "required": ["pattern"],
+            "required": [
+              "pattern"
+            ],
             "properties": {
-              "root": { "type": "string" },
-              "pattern": { "type": "string" }
+              "root": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              }
             },
             "additionalProperties": false
           },
-          "identity": { "enum": ["declared_fqcn", "path"] }
+          "identity": {
+            "enum": [
+              "declared_fqcn",
+              "path"
+            ]
+          }
         },
         "additionalProperties": false
       }
     },
-    "extractors": { "type": "object" },
+    "extractors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "engine": {
+              "$ref": "#/definitions/engine"
+            },
+            "resolve": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_roots": {
+                  "type": [
+                    "string",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "js": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "engine": {
+              "$ref": "#/definitions/engine"
+            },
+            "resolve": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "alias": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "extensions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index_files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tsconfig": {
+                  "type": [
+                    "string",
+                    "array",
+                    "boolean"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "workspaces": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "unresolved": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/unresolved_detector"
+              }
+            }
+          }
+        },
+        "php": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "engine": {
+              "$ref": "#/definitions/engine"
+            },
+            "patterns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/extractor_pattern"
+              }
+            },
+            "unresolved": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/unresolved_detector"
+              }
+            }
+          }
+        },
+        "java": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "engine": {
+              "$ref": "#/definitions/engine"
+            },
+            "patterns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/extractor_pattern"
+              }
+            },
+            "unresolved": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/unresolved_detector"
+              }
+            }
+          }
+        }
+      }
+    },
     "unresolved_policy": {
       "type": "object",
       "properties": {
-        "default": { "enum": ["off", "warn", "error"] },
-        "per_root": { "type": "object", "additionalProperties": { "enum": ["off", "warn", "error"] } }
+        "default": {
+          "enum": [
+            "off",
+            "warn",
+            "error"
+          ]
+        },
+        "per_root": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "off",
+              "warn",
+              "error"
+            ]
+          }
+        }
       },
       "additionalProperties": false
     },
@@ -98,22 +315,849 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "kind", "severity", "message"],
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "message"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "kind": {
-            "enum": ["layer-dependency", "ownership", "consumer-allowlist",
-                     "public-api-only", "scoped-allowlist", "forbidden-target",
-                     "baseline-snapshot", "pattern-ban", "structure",
-                     "metric-threshold", "reachability", "required-inbound"]
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
           },
-          "severity": { "enum": ["error", "warning", "info"] },
-          "message": { "type": "string" },
-          "remedy": { "type": "string" },
-          "scope": { "type": "object" }
-        }
+          "kind": {
+            "enum": [
+              "layer-dependency",
+              "ownership",
+              "consumer-allowlist",
+              "public-api-only",
+              "scoped-allowlist",
+              "forbidden-target",
+              "baseline-snapshot",
+              "pattern-ban",
+              "structure",
+              "metric-threshold",
+              "reachability",
+              "required-inbound"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "remedy": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/definitions/scope"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "layer-dependency"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_layer_dependency"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "ownership"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_ownership"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "consumer-allowlist"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_consumer_allowlist"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "public-api-only"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_public_api_only"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "scoped-allowlist"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_scoped_allowlist"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "forbidden-target"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_forbidden_target"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "baseline-snapshot"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_baseline_snapshot"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "pattern-ban"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_pattern_ban"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "structure"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_structure"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "metric-threshold"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_metric_threshold"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "reachability"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_reachability"
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "required-inbound"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/definitions/rule_required_inbound"
+            }
+          }
+        ]
       }
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$comment": "Version 1 of the contract format. Since limen 0.2.0 every rule kind has its own schema (unknown keys are rejected at rule level and inside scope, exemption, extractor-pattern and detector entries).",
+  "definitions": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "from_root": {
+          "type": "string"
+        },
+        "to_root": {
+          "type": "string"
+        }
+      }
+    },
+    "exemption": {
+      "description": "a target string, or a mapping; unknown keys are rejected",
+      "type": [
+        "string",
+        "object"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "ticket": {
+          "type": "string"
+        },
+        "since": {},
+        "expires": {}
+      }
+    },
+    "path_exemption": {
+      "description": "pattern-ban exempt_files / required-inbound exempt entry (keyed by path; target accepted for v0.1 specs)",
+      "type": [
+        "string",
+        "object"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "ticket": {
+          "type": "string"
+        },
+        "since": {},
+        "expires": {},
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "unit_exemption": {
+      "description": "consumer-allowlist allow entry (a unit)",
+      "type": [
+        "string",
+        "object"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "ticket": {
+          "type": "string"
+        },
+        "since": {},
+        "expires": {},
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "edge_exemption": {
+      "description": "reachability ignore_edges entry: 'a -> b' or a mapping",
+      "type": [
+        "string",
+        "object"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "ticket": {
+          "type": "string"
+        },
+        "since": {},
+        "expires": {},
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      }
+    },
+    "exemptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/exemption"
+      }
+    },
+    "extractor_pattern": {
+      "description": "extra dependency pattern, matched on code with comments and literals removed",
+      "type": "object",
+      "required": [
+        "regex"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "via": {
+          "type": "string"
+        },
+        "regex": {
+          "type": "string"
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "DOTALL"
+            ]
+          }
+        },
+        "split": {
+          "type": "string"
+        },
+        "prefix_group": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "names_group": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "unresolved_detector": {
+      "type": "object",
+      "required": [
+        "regex"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "regex": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "engine": {
+      "description": "'regex' is the v0.1.0 spelling of the built-in extractor; 'treesitter' was never implemented and is not accepted",
+      "enum": [
+        "default",
+        "regex"
+      ]
+    },
+    "rule_layer_dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "forbid": {
+          "type": "object",
+          "required": [
+            "from_layer",
+            "to_layer"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from_layer": {
+              "type": "string"
+            },
+            "to_layer": {
+              "type": "string"
+            }
+          }
+        },
+        "exempt": {
+          "$ref": "#/definitions/exemptions"
+        }
+      }
+    },
+    "rule_ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "artifact_set": {
+          "type": "string"
+        },
+        "owners": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "require_every_artifact_owned": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rule_consumer_allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "artifact_set": {
+          "type": "string"
+        },
+        "allow": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/unit_exemption"
+            }
+          }
+        }
+      }
+    },
+    "rule_public_api_only": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "exempt": {
+          "$ref": "#/definitions/exemptions"
+        }
+      }
+    },
+    "rule_scoped_allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "target_prefix": {
+          "type": "string"
+        },
+        "allow": {
+          "$ref": "#/definitions/exemptions"
+        }
+      }
+    },
+    "rule_forbidden_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "forbid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exempt": {
+          "$ref": "#/definitions/exemptions"
+        },
+        "via": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "restrict to these dependency kinds (import, use, require, extends, implements, use-trait, use-function, use-const, same-package, qualified-reference, dynamic-import)"
+        }
+      },
+      "required": [
+        "forbid"
+      ]
+    },
+    "rule_baseline_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "target_pattern": {
+          "type": "string"
+        },
+        "exclude_units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/exemption"
+            }
+          }
+        }
+      }
+    },
+    "rule_pattern_ban": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "pattern": {
+          "type": "string"
+        },
+        "exempt_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/path_exemption"
+          }
+        }
+      },
+      "required": [
+        "pattern"
+      ]
+    },
+    "rule_structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "assert": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "root": {
+              "type": "string"
+            },
+            "forbidden_dirs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "required_files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "required_dirs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "for_each_unit": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "root": {
+                  "type": "string"
+                }
+              }
+            },
+            "file": {
+              "type": "string"
+            },
+            "must_match": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "paired_declaration": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_rule": {
+                  "type": "string"
+                },
+                "must_appear_in": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rule_metric_threshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "metric": {
+          "enum": [
+            "lines",
+            "functions",
+            "cyclomatic",
+            "function_lines"
+          ]
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "max"
+      ]
+    },
+    "rule_reachability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "mode": {
+          "enum": [
+            "independence",
+            "layers",
+            "forbidden-path"
+          ]
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbid": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          }
+        },
+        "max_depth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "null = unlimited"
+        },
+        "report_path": {
+          "type": "boolean"
+        },
+        "ignore_edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/edge_exemption"
+          }
+        }
+      }
+    },
+    "rule_required_inbound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "kind": {},
+        "severity": {},
+        "message": {},
+        "remedy": {},
+        "scope": {},
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "via": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exempt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/path_exemption"
+          }
+        }
+      },
+      "required": [
+        "from"
+      ]
+    }
+  }
 }

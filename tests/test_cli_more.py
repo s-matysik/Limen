@@ -1,4 +1,4 @@
-"""Second CLI batch: --compare, spec stats medians, baseline capture/diff/
+"""Second CLI batch: spec stats medians, baseline capture/diff/
 prune, context --for-diff, graph on a broken spec, init detection variants —
 plus a rich `limen context` spec exercising every rule kind's expansion."""
 import shutil
@@ -31,23 +31,6 @@ def work(tmp_path):
 
 def ws(work):
     return ["--workspace", str(work), *TODAY]
-
-
-# --------------------------------------------------------- extract --compare
-
-def test_extract_compare_regex_regex(work, capsys):
-    code, out, _ = run(["extract", "--compare", "regex,regex", *ws(work)],
-                       capsys)
-    assert code == 0
-    assert "deps found by both engines" in out
-    assert "only by regex: 0" in out
-
-
-def test_extract_compare_treesitter_unavailable(work, capsys):
-    code, _, err = run(["extract", "--compare", "regex,treesitter", *ws(work)],
-                       capsys)
-    assert code == 4
-    assert "treesitter" in err or "tree-sitter" in err
 
 
 # ------------------------------------------------------------- spec stats

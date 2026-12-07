@@ -22,17 +22,16 @@ classifiers = [
 dependencies = ["PyYAML>=6.0"]
 
 [project.optional-dependencies]
-treesitter = ["tree-sitter>=0.21"]
-rich = ["rich>=13"]
 dev = ["pytest>=8"]
 
 [project.scripts]
 limen = "limen.cli:main"
 
 [project.entry-points."limen.extractors"]
-php-regex = "limen.extract.php:PhpRegexExtractor"
-js-regex = "limen.extract.js:JsRegexExtractor"
-python-regex = "limen.extract.python:PythonRegexExtractor"
+php = "limen.extract.php:PhpExtractor"
+js = "limen.extract.js:JsExtractor"
+python = "limen.extract.python:PythonExtractor"
+java = "limen.extract.java:JavaExtractor"
 
 [tool.setuptools.packages.find]
 where = ["src"]

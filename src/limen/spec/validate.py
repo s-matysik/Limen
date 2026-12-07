@@ -18,6 +18,12 @@ Integrity conditions (codes in parentheses):
   S6 registry-mismatch         registry_policy: exact and discovered units differ
   S7 regex-invalid             pattern-ban / structure / extractor regex fails to compile
   S8 expires-format            expires is not ISO-8601
+  S9 metric-unsupported        metric-threshold metric that no language in
+                               the rule's scope provides (e.g. cyclomatic on
+                               a PHP-only scope)
+  S10 layer-direction-missing  layer-dependency without `forbid` while
+                               layers.allowed_direction is empty, or a pair
+                               naming an undeclared layer
 """
 from __future__ import annotations
 
@@ -36,16 +42,27 @@ SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
 # additionalProperties/items/pattern/minimum — the subset our schemas use).
 # --------------------------------------------------------------------------- #
 
+def _format_path(parts) -> str:
+    """``$.roots.a.path`` / ``$.rules[0].kind`` -- the same notation whether
+    or not the optional ``jsonschema`` package is installed (v0.1.0 printed
+    ``roots/a/path`` with it and ``$.roots.a.path`` without, so the test suite
+    passed or failed depending on the environment)."""
+    out = "$"
+    for p in parts:
+        out += f"[{p}]" if isinstance(p, int) else f".{p}"
+    return out
+
+
 def json_schema_errors(instance: Any, schema: dict, path: str = "$") -> list[str]:
     try:
         import jsonschema  # type: ignore
-
-        validator = jsonschema.Draft7Validator(schema)
-        return [f"{'/'.join(str(p) for p in e.absolute_path) or '$'}: {e.message}"
-                for e in sorted(validator.iter_errors(instance), key=str)]
     except ImportError:
-        pass
-    return _mini_validate(instance, schema, path)
+        return sorted(set(_mini_validate(instance, schema, path)))
+    validator = jsonschema.Draft7Validator(schema)
+    errs = []
+    for e in validator.iter_errors(instance):
+        errs.append(f"{_format_path(e.absolute_path)}: {e.message}")
+    return sorted(set(errs))
 
 
 def _type_ok(value: Any, type_name: str) -> bool:
@@ -60,8 +77,27 @@ def _type_ok(value: Any, type_name: str) -> bool:
     }[type_name](value)
 
 
-def _mini_validate(value: Any, schema: dict, path: str) -> list[str]:
+def _resolve_ref(ref: str, root: dict) -> dict:
+    if not ref.startswith("#/"):
+        raise ValueError(f"only local $ref is supported: {ref}")
+    node: Any = root
+    for part in ref[2:].split("/"):
+        node = node[part]
+    return node
+
+
+def _mini_validate(value: Any, schema: dict, path: str,
+                   root: Optional[dict] = None) -> list[str]:
+    """Draft-07 subset used by limen's schemas: type, enum, const, pattern,
+    minimum, required, properties, additionalProperties, items, $ref, allOf,
+    if/then/else."""
+    root = root if root is not None else schema
     errs: list[str] = []
+    if "$ref" in schema:
+        return _mini_validate(value, _resolve_ref(schema["$ref"], root), path, root)
+    if "const" in schema and value != schema["const"]:
+        errs.append(f"{path}: {value!r} is not {schema['const']!r}")
+        return errs
     if "enum" in schema and value not in schema["enum"]:
         errs.append(f"{path}: {value!r} is not one of {schema['enum']}")
         return errs
@@ -82,16 +118,22 @@ def _mini_validate(value: Any, schema: dict, path: str) -> list[str]:
             if key not in value:
                 errs.append(f"{path}: missing required property {key!r}")
         additional = schema.get("additionalProperties", True)
-        for key in sorted(value.keys()):
+        for key in sorted(value.keys(), key=str):
             if key in props:
-                errs.extend(_mini_validate(value[key], props[key], f"{path}.{key}"))
+                errs.extend(_mini_validate(value[key], props[key], f"{path}.{key}", root))
             elif isinstance(additional, dict):
-                errs.extend(_mini_validate(value[key], additional, f"{path}.{key}"))
+                errs.extend(_mini_validate(value[key], additional, f"{path}.{key}", root))
             elif additional is False:
                 errs.append(f"{path}: unexpected property {key!r}")
     if isinstance(value, list) and "items" in schema:
         for i, item in enumerate(value):
-            errs.extend(_mini_validate(item, schema["items"], f"{path}[{i}]"))
+            errs.extend(_mini_validate(item, schema["items"], f"{path}[{i}]", root))
+    for sub in schema.get("allOf", []):
+        errs.extend(_mini_validate(value, sub, path, root))
+    if "if" in schema:
+        branch = "then" if not _mini_validate(value, schema["if"], path, root) else "else"
+        if branch in schema:
+            errs.extend(_mini_validate(value, schema[branch], path, root))
     return errs
 
 
@@ -212,6 +254,33 @@ def validate_integrity(spec: Spec,
                         issues.append(SpecIssue(
                             "unknown-unit", f"{r.spec_path}.units",
                             f"{u!r} is not in units.declared"))
+        # S9 metric supported by some language in scope
+        if r.kind == "metric-threshold":
+            from ..rules.metric import METRIC_LANGUAGES
+            metric = r.params.get("metric", "lines")
+            roots = (r.scope or {}).get("roots") or sorted(spec.roots)
+            langs = {spec.roots[x].language for x in roots if x in spec.roots}
+            if metric in METRIC_LANGUAGES and not (langs & METRIC_LANGUAGES[metric]):
+                issues.append(SpecIssue(
+                    "metric-unsupported", f"{r.spec_path}.metric",
+                    f"metric {metric!r} is computed for "
+                    f"{sorted(METRIC_LANGUAGES[metric])} only; the rule's scope "
+                    f"covers {sorted(langs) or 'no root'}"))
+        # S10 layer direction
+        if r.kind == "layer-dependency" and not r.params.get("forbid"):
+            from ..rules.layer import parse_direction
+            pairs = parse_direction(spec.allowed_direction)
+            if not pairs:
+                issues.append(SpecIssue(
+                    "layer-direction-missing", r.spec_path,
+                    "layer-dependency without `forbid` enforces "
+                    "layers.allowed_direction, which is empty"))
+            declared_layers = set(spec.layers_declared)
+            for a, b in sorted(pairs):
+                if declared_layers and not {a, b} <= declared_layers:
+                    issues.append(SpecIssue(
+                        "layer-direction-missing", "layers.allowed_direction",
+                        f"{a} -> {b} names a layer not in layers.declared"))
         # S7 regex compilation
         if r.kind == "pattern-ban" and r.params.get("pattern"):
             _compile_or_issue(str(r.params["pattern"]), f"{r.spec_path}.pattern", issues)

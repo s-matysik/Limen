@@ -141,8 +141,6 @@ def cmd_extract(args) -> int:
     spec = _load_spec_or_exit(args)
     repo_root = _repo_root(args)
     roots = {args.root} if args.root else None
-    if args.compare:
-        return _cmd_extract_compare(spec, repo_root, roots, args)
     try:
         index = gather_facts(spec, repo_root, roots_filter=roots)
     except ExtractorFailure as exc:
@@ -159,40 +157,6 @@ def cmd_extract(args) -> int:
     total_unresolved = sum(len(d.unresolved) for d in index.documents)
     print(f"extracted {total_files} file(s), unresolved: {total_unresolved}",
           file=sys.stderr)
-    return EXIT_OK
-
-
-def _cmd_extract_compare(spec, repo_root, roots, args) -> int:
-    engines = [e.strip() for e in args.compare.split(",") if e.strip()]
-    results = {}
-    for engine in engines:
-        docs = []
-        for name in sorted(spec.roots):
-            if roots and name not in roots:
-                continue
-            root = spec.roots[name]
-            cfg = dict((spec.extractors or {}).get(root.language) or {})
-            cfg["engine"] = engine
-            try:
-                extractor = get_extractor(root.language, cfg)
-                files = discover_files(repo_root, root)
-                docs.append(extractor.extract(root, files, repo_root=repo_root))
-            except (ExtractorFailure, NotImplementedError) as exc:
-                print(f"{engine}: {exc}", file=sys.stderr)
-                return EXIT_EXTRACTOR_FAILURE
-        results[engine] = {(f.path, d.target)
-                           for doc in docs for f in doc.files for d in f.deps}
-    a, b = engines[0], engines[1]
-    only_a = sorted(results[a] - results[b])
-    only_b = sorted(results[b] - results[a])
-    both = len(results[a] & results[b])
-    print(f"deps found by both engines: {both}")
-    print(f"only by {a}: {len(only_a)} (likely false positives: comments/strings)")
-    print(f"only by {b}: {len(only_b)} (missed by {a}: multiline/grouped forms)")
-    for path, target in only_a[:50]:
-        print(f"  {a}-only {path} -> {target}")
-    for path, target in only_b[:50]:
-        print(f"  {b}-only {path} -> {target}")
     return EXIT_OK
 
 
@@ -549,8 +513,6 @@ def build_parser() -> argparse.ArgumentParser:
     common(p)
     p.add_argument("--root", default=None)
     p.add_argument("--out", default=None)
-    p.add_argument("--compare", default=None, metavar="ENGINE,ENGINE",
-                   help="e.g. regex,treesitter — agreement table")
     p.set_defaults(func=cmd_extract)
 
     p = sub.add_parser("spec", help="validate | explain | stats")

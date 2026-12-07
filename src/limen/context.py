@@ -215,8 +215,13 @@ def _expand(rule: Rule, ctx: RuleContext, infos: list[PathInfo],
         forbid = p.get("forbid") or {}
         roots = rule.scope.get("roots")
         where = f" (roots: {', '.join(roots)})" if roots else ""
-        lines.append(f"Files in layer `{forbid.get('from_layer')}` must not "
-                     f"depend on layer `{forbid.get('to_layer')}`{where}.")
+        if forbid:
+            lines.append(f"Files in layer `{forbid.get('from_layer')}` must not "
+                         f"depend on layer `{forbid.get('to_layer')}`{where}.")
+        else:
+            allowed = ", ".join(f"`{e}`" for e in ctx.spec.allowed_direction)
+            lines.append(f"Between layers, only these directions are allowed"
+                         f"{where}: {allowed or '(none declared)'}.")
     elif rule.kind == "public-api-only":
         src = ", ".join(f"`{u}`" for u in path_units) or "these paths"
         lines.append(f"From {src}, another unit may be reached only through "
@@ -307,8 +312,12 @@ def _expand(rule: Rule, ctx: RuleContext, infos: list[PathInfo],
             lines.append("Required files: "
                          + ", ".join(f"`{x}`" for x in assertion["required_files"]) + ".")
     elif rule.kind == "metric-threshold":
-        lines.append(f"Keep matching files at or under {p.get('max')} "
-                     f"{p.get('metric', 'lines')}.")
+        metric = p.get("metric", "lines")
+        what = {"lines": "lines per file",
+                "functions": "functions per file",
+                "function_lines": "lines per function",
+                "cyclomatic": "cyclomatic complexity per function"}.get(metric, metric)
+        lines.append(f"Keep {what} at or under {p.get('max')}.")
     elif rule.kind == "reachability":
         mode = p.get("mode", "independence")
         if mode == "independence":
