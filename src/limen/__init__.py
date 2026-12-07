@@ -1,5 +1,5 @@
 """limen: declarative architecture contract for CI gates and coding agents."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 EXIT_OK = 0
 EXIT_ERRORS = 1

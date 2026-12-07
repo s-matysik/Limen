@@ -11,7 +11,7 @@ build/
 venv/
 
 # --- cache limen (generowany, nie źródłowy) ---
-.limen/cache/
+**/.limen/cache/
 
 # --- materiał roboczy badań: pobrane cudze repozytoria ---
 # NIE commitować: 7,4 GB drzew źródłowych osób trzecich, pobieranych skryptem

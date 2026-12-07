@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "limen-arch"
-version = "0.1.0"
+version = "0.2.0"
 description = "Declarative architecture contract: one spec drives a deterministic CI gate, a scoped context generator for coding agents, and a review checklist."
 readme = "README.md"
 license = { text = "MIT" }
